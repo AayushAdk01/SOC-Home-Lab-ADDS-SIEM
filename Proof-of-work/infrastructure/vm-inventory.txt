@@ -1,0 +1,8 @@
+ Id   Name           State
+-------------------------------
+ 2    win11          running
+ 4    win2k22        running
+ 6    wazuh-server   running
+ -    Kali Linux     shut off
+ -    vm1            shut off
+

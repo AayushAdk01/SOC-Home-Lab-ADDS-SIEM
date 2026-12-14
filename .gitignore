@@ -1,0 +1,41 @@
+# Credentials and secrets
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.kdbx
+credentials.*
+passwords.*
+Test.txt
+
+# Virtual machine files
+*.qcow2
+*.vmdk
+*.vdi
+*.iso
+*.img
+
+# Sensitive configuration
+authentication.conf
+server.conf
+secrets/
+
+# Raw logs and memory dumps
+*.log
+*.evtx
+*.dmp
+*.pcap
+*.pcapng
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
