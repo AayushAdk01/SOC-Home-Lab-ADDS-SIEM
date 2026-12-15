@@ -1,0 +1,297 @@
+{
+  "visualizations": {
+    "viz_LGR8ARjs": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "ds_zppiN0i3"
+      },
+      "title": "Total Events",
+      "description": "Total Events collected from Domain controler and Window endpoints"
+    },
+    "viz_gIFj3JEy": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "ds_O7LLtCEp"
+      },
+      "title": "Succesful Logons",
+      "description": "Total Successful Windows logon events",
+      "options": {
+        "majorColor": "#53a051"
+      },
+      "containerOptions": {}
+    },
+    "viz_Xc8kBIJi": {
+      "type": "splunk.singlevalue",
+      "dataSources": {
+        "primary": "ds_ryOK1VMm"
+      },
+      "title": "Failed Logons",
+      "description": "Total Failed Window Authentication events from endpoints",
+      "options": {
+        "majorColor": "#dc4e41"
+      }
+    },
+    "viz_AGUpMOVG": {
+      "type": "splunk.line",
+      "dataSources": {
+        "primary": "ds_Qv3pGjN0"
+      },
+      "title": "Authentication Activity Over Time",
+      "description": "Visualises Authentication activities from Window endpoints over time.",
+      "options": {
+        "seriesColors": [
+          "#dc4e41",
+          "#53a051",
+          "#00CDAF",
+          "#DD9900",
+          "#dc4e41",
+          "#CB2196",
+          "#813193",
+          "#0051B5",
+          "#53a051",
+          "#99B100",
+          "#FFA476",
+          "#FF6ACE",
+          "#AE8CFF",
+          "#00689D",
+          "#00490A",
+          "#465D00",
+          "#9D6300",
+          "#dc4e41",
+          "#FF969E",
+          "#E47BFE"
+        ],
+        "lineWidth": 4,
+        "xAxisTitleText": "Time",
+        "yAxisTitleText": "Number of Activities"
+      }
+    },
+    "viz_Yuuc4l9u": {
+      "type": "splunk.bar",
+      "options": {
+        "seriesColors": [
+          "#dc4e41",
+          "#f1813f",
+          "#f8be34",
+          "#f8be34",
+          "#FF677B",
+          "#CB2196",
+          "#813193",
+          "#0051B5",
+          "#008C80",
+          "#99B100",
+          "#FFA476",
+          "#FF6ACE",
+          "#AE8CFF",
+          "#00689D",
+          "#00490A",
+          "#465D00",
+          "#9D6300",
+          "#F6540B",
+          "#FF969E",
+          "#E47BFE"
+        ],
+        "xAxisTitleText": "",
+        "xAxisMajorTickSize": 5,
+        "yAxisTitleText": "Number of Failed Attempts",
+        "yAxisTitleVisibility": "hide",
+        "y2AxisMinorTickSize": 5
+      },
+      "dataSources": {
+        "primary": "ds_v1cdO26R"
+      },
+      "title": "Top Failed Logon IPs",
+      "description": "Displays To 10 source IPs attempted failed authentication attempts"
+    },
+    "viz_DVduy0Nt": {
+      "type": "splunk.pie",
+      "dataSources": {
+        "primary": "ds_RRfAmImW"
+      },
+      "description": "",
+      "title": "Events Distributed by Hosts"
+    }
+  },
+  "dataSources": {
+    "ds_zppiN0i3": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=endpoint\n| stats count as total_events",
+        "queryParameters": {},
+        "refresh": 5,
+        "refreshType": "interval"
+      },
+      "name": "Total_Endpoint_Events"
+    },
+    "ds_O7LLtCEp": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=endpoint EventCode=4624\n| stats count as successful_logons",
+        "refresh": 5,
+        "refreshType": "interval"
+      },
+      "name": "Successful Logons from Endpoints"
+    },
+    "ds_ryOK1VMm": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=endpoint EventCode=4625\n|stats count as failed_logons",
+        "refresh": 5,
+        "refreshType": "interval"
+      },
+      "name": "Total Failed Logon Count"
+    },
+    "ds_Qv3pGjN0": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=endpoint (EventCode=4624 OR EventCode=4625)\n| eval status=if(EventCode=4624,\"Successful\",\"Failed\")\n| timechart span=15m count by status",
+        "refresh": 5,
+        "refreshType": "interval"
+      },
+      "name": "Searches fro Authentication activity"
+    },
+    "ds_v1cdO26R": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=endpoint EventCode=4625\n| stats count as failures by Source_Network_Address\n| sort - failures\n| head 10",
+        "refresh": 5,
+        "refreshType": "interval"
+      },
+      "name": "Top Failed Authentication Source IPs"
+    },
+    "ds_RRfAmImW": {
+      "type": "ds.search",
+      "options": {
+        "query": "index=endpoint\n| stats count as ecents by host",
+        "refresh": 5,
+        "refreshType": "interval"
+      },
+      "name": "Host Event Distribution"
+    }
+  },
+  "defaults": {
+    "dataSources": {
+      "ds.search": {
+        "options": {
+          "queryParameters": {
+            "latest": "$global_time.latest$",
+            "earliest": "$global_time.earliest$"
+          }
+        }
+      },
+      "ds.spl2": {
+        "options": {
+          "queryParameters": {
+            "latest": "$global_time.latest$",
+            "earliest": "$global_time.earliest$"
+          }
+        }
+      }
+    },
+    "visualizations": {
+      "global": {
+        "showProgressBar": true
+      }
+    }
+  },
+  "inputs": {
+    "input_global_trp": {
+      "type": "input.timerange",
+      "options": {
+        "token": "global_time",
+        "defaultValue": "-24h@h,now"
+      },
+      "title": "Global Time Range"
+    }
+  },
+  "layout": {
+    "options": {},
+    "globalInputs": [
+      "input_global_trp"
+    ],
+    "tabs": {
+      "items": [
+        {
+          "layoutId": "layout_1",
+          "label": "Security Overview"
+        }
+      ]
+    },
+    "layoutDefinitions": {
+      "layout_1": {
+        "type": "grid",
+        "structure": [
+          {
+            "item": "viz_LGR8ARjs",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 0,
+              "w": 720,
+              "h": 102
+            }
+          },
+          {
+            "item": "viz_gIFj3JEy",
+            "type": "block",
+            "position": {
+              "x": 720,
+              "y": 0,
+              "w": 360,
+              "h": 102
+            }
+          },
+          {
+            "item": "viz_Xc8kBIJi",
+            "type": "block",
+            "position": {
+              "x": 1080,
+              "y": 0,
+              "w": 360,
+              "h": 102
+            }
+          },
+          {
+            "item": "viz_AGUpMOVG",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 102,
+              "w": 1440,
+              "h": 282
+            }
+          },
+          {
+            "item": "viz_Yuuc4l9u",
+            "type": "block",
+            "position": {
+              "x": 0,
+              "y": 384,
+              "w": 720,
+              "h": 378
+            }
+          },
+          {
+            "item": "viz_DVduy0Nt",
+            "type": "block",
+            "position": {
+              "x": 720,
+              "y": 384,
+              "w": 720,
+              "h": 378
+            }
+          }
+        ],
+        "options": {
+          "width": 1440,
+          "height": 960
+        }
+      }
+    }
+  },
+  "description": "Centralized Window endpoint and Active directory Monitoring",
+  "title": "SOC Security Monitoring Dashboard",
+  "applicationProperties": {
+    "collapseNavigation": false
+  }
+}
