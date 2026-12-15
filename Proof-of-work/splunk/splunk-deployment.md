@@ -1,13 +1,11 @@
 # Splunk deployment and centralized log ingestion
 
-## Objective
 I deployed Splunk Enterprise in my virtual SOC lab to centralize Windows security and system telemetry for monitoring and investigation.
 
-## Environment
 | Component | Configuration |
 |---|---|
 | SIEM | Splunk Enterprise on Ubuntu 24.04.5 LTS |
-| Server hostname | wazuh-server (VM name; Splunk is the SIEM documented here) |
+| Server hostname | wazuh-server (I used existing wazuh server as a Splunk Server for this lab) |
 | Observed server IP | 10.10.20.189 (DHCP) |
 | Windows sources | ADDS and TargetPC |
 | Receiving port | TCP 9997 |
@@ -15,27 +13,13 @@ I deployed Splunk Enterprise in my virtual SOC lab to centralize Windows securit
 
 [Server OS and service verification](../infrastructure/splunk-server-verification.png)
 
-## Deployment and collection
 I installed Splunk Enterprise on the Ubuntu VM and configured Universal Forwarders on the Windows systems to send telemetry to the central receiver. The observed TargetPC configuration is located under `C:\Program Files\SplunkUniversalForwarder\etc\system\local\inputs.conf`.
 
-The following inputs were enabled and assigned to the `endpoint` index:
-
-| Input | Purpose |
-|---|---|
-| Application | Application activity and errors |
-| Security | Authentication and security auditing |
-| System | Operating system and service activity |
-| Microsoft-Windows-Sysmon/Operational | Detailed endpoint telemetry (XML rendering enabled) |
+Application, System, Security and Sysmon/Operational inputs were enabled and assigned to the `endpoint' index inside inputs.conf file.
 
 ![Forwarder input configuration](forwarder-inputs.webp)
 
-## Validation
-I checked the running Splunk service using `/opt/splunk/bin/splunk status` and verified centralized telemetry using SPL. A useful coverage check is:
-
-```spl
-index=endpoint
-| stats count by host source
-```
+I checked the running Splunk service using `/opt/splunk/bin/splunk status` and verified centralized telemetry using SPL
 
 For Sysmon specifically, my December 14 validation returned 601 events over 15 minutes: 522 from ADDS and 79 from TargetPC. [See the existing validation screenshot](../sysmon/splunk-sysmon-validation.webp).
 
@@ -43,8 +27,18 @@ I also inspected a controlled Application event from TargetPC in Splunk to confi
 
 ![Windows Application event in Splunk](windows-event-validation.webp)
 
-## Limitations and lessons
-The screenshots demonstrate configured inputs and searchable telemetry, not a complete installation transcript. The receiver port was tested during troubleshooting; its configuration and the exact installed Splunk version are not independently captured here. The server address is DHCP-assigned. I do not claim encrypted forwarding or production-grade availability. Clock synchronization and forwarder restart troubleshooting are documented separately. Search results demonstrate event collection, not automated alert delivery.
+# Limitations and lessons
+The screenshots show how I configured the Windows log inputs and verified that events were reaching Splunk, rather than documenting every installation step. Although I tested the receiving port during troubleshooting, I did not include its configuration or the installed Splunk version in this documentation.
 
-## Skills demonstrated
-Linux service verification, Windows event collection, Universal Forwarder configuration, SIEM indexing, SPL searches and telemetry validation.
+My Splunk server currently uses a DHCP-assigned IP address, and I have not yet explored encrypted log forwarding or high availability.
+
+During this setup, I learned that successfully collecting logs does not necessarily mean automated alerts are working. I also encountered time synchronization and forwarder issues, which I documented separately in my troubleshooting notes.
+
+# Skills developed
+Through this setup, I gained practical experience in:
+- Managing and verifying Linux services.
+- Configuring Splunk Universal Forwarders.
+- Collecting Windows and Sysmon event logs.
+- Understanding Splunk indexes and centralized log collection.
+- Writing basic SPL queries.
+- Verifying that logs from different systems are reaching Splunk.
