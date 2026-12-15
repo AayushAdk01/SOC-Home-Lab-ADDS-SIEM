@@ -1,9 +1,7 @@
 # SOC Security Monitoring Dashboard
 
-## Objective
 I built a Splunk Dashboard Studio dashboard to monitor Windows endpoint and domain controller telemetry centrally and practice SOC Tier 1 monitoring.
 
-## Implementation
 The dashboard uses the `endpoint` index, a shared time range (last 24 hours by default), and six panels. The dashboard screenshot shows the implemented layout.
 
 | Panel | Purpose |
@@ -20,8 +18,7 @@ The dashboard uses the `endpoint` index, a shared time range (last 24 hours by d
 
 The captured last-24-hours view displays 8,884 total events, 520 successful logon events and 15 failed logon events. These are historical snapshot values, not current measurements. The lower panels show source-address and host distributions. Some panels were refreshing when the screenshot was captured.
 
-## Example verification searches
-These are illustrative verification searches, not an exact export of the original dashboard source.
+These are illustrative verification searches,
 
 ```spl
 index=endpoint | stats count
@@ -51,10 +48,8 @@ index=endpoint EventCode=4625
 index=endpoint | stats count as events by host
 ```
 
-## Limitations and lessons learned
-Authentication events are not necessarily unique users or interactive sessions. A failed logon alone does not establish malicious activity. Missing source addresses and ingestion interruptions can affect interpretation. Dashboard visualization is not proof that an automated alert fired.
-
-The original Dashboard Studio JSON must be exported separately and preserved unchanged. A previously noted host-count alias typo (`ecents`) should be reviewed in a separate revision rather than silently changing the original export.
+## Learnings
+While working with the dashboard, I learned that the number of authentication events does not necessarily represent the number of individual users or login sessions. I also learned that a failed logon does not always indicate suspicious activity. Missing source IP addresses and interruptions in log collection can make analysis more difficult. I realized that seeing an event on the dashboard does not necessarily mean an automated alert has been triggered.
 
 ## Related documentation
 - [Splunk deployment](../splunk/splunk-deployment.md)
