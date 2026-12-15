@@ -1,10 +1,6 @@
 # Failed Authentication Detection in Splunk
 
-## Objective
-I configured a scheduled detection to identify repeated Windows authentication failures in my isolated SOC home lab. This builds on the centralized Windows Security log collection and dashboard monitoring from earlier phases.
-
-## Detection logic
-The original saved search is preserved in [failed-authentication.spl](failed-authentication.spl).
+I configured a scheduled detection to identify repeated Windows authentication failures in my isolated SOC home lab. This builds on the centralized Windows Security log collection and dashboard monitoring from earlier phases. The original saved search is preserved in [failed-authentication.spl](failed-authentication.spl).
 
 ```spl
 index=endpoint EventCode=4625
@@ -13,11 +9,6 @@ index=endpoint EventCode=4625
 | where failures >= 5
 | sort - failures
 ```
-
-The search selects Windows failed-logon events (4625), groups them into time buckets by destination host and source network address, counts failures, filters qualifying groups and sorts them by count.
-
-## Saved alert configuration
-
 | Setting | Observed value |
 |---|---|
 | Name | Multiple Failed Authentication Attempts |
@@ -30,7 +21,6 @@ The search selects Windows failed-logon events (4625), groups them into time buc
 
 ![Saved detection configuration](alert-configuration.webp)
 
-## Validation
 The alert history shows three recorded triggers on December 14, 2026 (EST): 15:35, 16:20 and 16:25. This verifies scheduled alert triggering, not the accuracy of every classification.
 
 ![Alert trigger history](alert-trigger-history.webp)
@@ -39,8 +29,9 @@ A representative underlying Windows Security event shows EventCode 4625, TargetP
 
 ![Underlying security event](failed-authentication-event.webp)
 
-## Analyst triage and limitations
-I would review the source, destination, account, failure reason and surrounding authentication events, check whether activity is expected, and document findings before escalating. Repeated failures may also result from mistyped credentials, stale service credentials or misconfigured applications. Failed authentication alone does not prove compromise or an established remote desktop session. The detection depends on accurate timestamps, timely ingestion and populated source-address fields. Production tuning and false-positive measurement remain future work.
 
-## Lessons learned
-This phase helped me distinguish event collection, detection logic and scheduled alerting. I learned to verify saved configuration and trigger history separately, and to avoid treating every alert as a confirmed incident.
+While working on this detection, I learned that repeated failed logons are not always a sign of malicious activity. They can also happen because of incorrect passwords, outdated service credentials or misconfigured applications. Before escalating an alert, I would check the source IP, destination host, user account, failure reason and surrounding authentication events to better understand what happened.
+I also realized how important accurate timestamps, timely log collection and available source IP addresses are for reliable detection. I still need more practice with detection tuning and reducing false positives.
+
+# Lessons learned
+This part of the project helped me understand the difference between collecting logs, writing detection queries and configuring automated alerts. I learned how to verify whether a scheduled alert was actually triggered by checking its configuration and trigger history. Most importantly, I learned that an alert is something to investigate, not necessarily a confirmed security incident.
