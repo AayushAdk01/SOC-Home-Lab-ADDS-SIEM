@@ -1,0 +1,5 @@
+index=endpoint EventCode=4625
+| bin _time span=5m
+| stats count as failures by _time host Source_Network_Address
+| where failures >= 5
+| sort - failures
