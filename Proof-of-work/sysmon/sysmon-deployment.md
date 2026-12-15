@@ -1,10 +1,7 @@
 # Sysmon Deployment and Telemetry Validation
 
-## Objective
 I deployed Sysmon on my Windows Server 2022 domain controller (ADDS) and Windows 10 Pro endpoint (TargetPC) to collect detailed system activity for centralized security monitoring in Splunk.
-
-## Configuration
-I used the same configuration on both systems, sourced from [Olaf Hartong's Sysmon Modular](https://github.com/olafhartong/sysmon-modular). I did not author the upstream rules. The exact upstream revision and original XML are not included in this evidence package.
+used the same configuration on both systems, sourced from [Olaf Hartong's Sysmon Modular](https://github.com/olafhartong/sysmon-modular). I did not author the upstream rules.
 
 On TargetPC, I verified the running service and inspected the active configuration in an elevated PowerShell session:
 
@@ -14,8 +11,7 @@ Get-CimInstance Win32_Service -Filter "Name='Sysmon64'" | Select-Object Name, St
 C:\Windows\Sysmon64.exe -c
 ```
 
-The output showed Sysmon v15.22, configuration schema 4.90, network connection and image loading monitoring enabled, and SHA1, MD5, SHA256 and IMPHASH configured. DNS lookup and CRL checking were disabled in the displayed configuration. These settings do not establish that every possible event is collected.
-
+The output showed Sysmon v15.22, configuration schema 4.90, network connection and image loading monitoring enabled, and SHA1, MD5, SHA256 and IMPHASH configured. DNS lookup and CRL checking were disabled in the displayed configuration.
 ![Active configuration](sysmon-active-configuration.webp)
 
 ## Local telemetry verification
@@ -26,7 +22,7 @@ I checked Event Viewer under Applications and Services Logs > Microsoft > Window
 ![TargetPC events](targetpc-sysmon-events.webp)
 
 ## Centralized telemetry validation
-I used the following Splunk search to verify that Sysmon events from both hosts reached the endpoint index:
+I used this Splunk search to verify that Sysmon events from both hosts reached the endpoint index:
 
 ```spl
 index=endpoint source="*Sysmon*"
@@ -43,8 +39,16 @@ On December 14, 2026, the displayed 15-minute search window (5:12:02 PM to 5:27:
 
 ![Splunk validation](splunk-sysmon-validation.webp)
 
-## Findings and limitations
-The evidence confirms local event generation and searchable centralized telemetry from both Windows hosts. The active configuration screenshot is from TargetPC; identical configuration on ADDS is based on my deployment account, not an independent configuration hash comparison. The event counts are a point-in-time observation, not a completeness or latency measurement. A rule label is not by itself proof of malicious activity. Detection and timestamp troubleshooting are documented separately.
-
-## Skills demonstrated
-Windows endpoint monitoring, PowerShell service verification, Event Viewer analysis, third-party configuration attribution and Splunk telemetry validation.
+# Findings and limitations
+After installing Sysmon, I verified that both Windows machines were generating events locally and that those events were reaching Splunk. I used the same Sysmon configuration on both machines, although I only included the active configuration screenshot from TargetPC and did not compare their configuration hashes.
+The event counts shown in Splunk represent a specific time period. I have not yet tested whether all expected events are being collected or measured how long they take to reach Splunk.
+While reviewing Sysmon events, I also learned that a rule name or label does not necessarily indicate malicious activity. I need to examine the event details and surrounding activity before reaching a conclusion.
+I have documented detection rules and timestamp troubleshooting separately.
+# Skills developed
+Through this setup, I gained practical experience in:
+- Installing and configuring Sysmon on Windows systems.
+- Verifying Windows services using PowerShell.
+- Exploring Sysmon events through Event Viewer.
+- Working with community-maintained Sysmon configurations.
+- Searching and verifying Sysmon events in Splunk.
+- Understanding the role of endpoint telemetry in security monitoring.
